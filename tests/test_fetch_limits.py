@@ -259,3 +259,37 @@ def test_pages_are_resolved_relative_to_the_registered_site_path() -> None:
         "https://example.com/en/",
         "https://example.com/en/about",
     }
+
+
+def test_gzip_response_is_decompressed_before_text_extraction(local_http_server: LocalServer) -> None:
+    import gzip
+    import time as clock
+
+    page = "<html><body>压缩过的企业官网</body></html>".encode()
+    local_http_server.routes["/gz"] = (
+        200,
+        {"content-type": "text/html; charset=utf-8", "content-encoding": "gzip"},
+        gzip.compress(page),
+    )
+    response = StdlibTransport().get(
+        local_http_server.target("/gz"), deadline=clock.monotonic() + 5, max_bytes=MAX_BYTES
+    )
+
+    assert "企业官网" in html_to_text(response.body, response.headers.get("content-type"))
+
+
+def test_compression_bomb_is_rejected_after_decompression(local_http_server: LocalServer) -> None:
+    import gzip
+    import time as clock
+
+    bomb = gzip.compress(b"a" * (3 * 1024 * 1024))
+    local_http_server.routes["/bomb"] = (
+        200,
+        {"content-type": "text/html", "content-encoding": "gzip"},
+        bomb,
+    )
+
+    with pytest.raises(ResponseTooLarge):
+        StdlibTransport().get(
+            local_http_server.target("/bomb"), deadline=clock.monotonic() + 5, max_bytes=MAX_BYTES
+        )

@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import html
 import http.client
@@ -28,6 +29,7 @@ import re
 import socket
 import ssl
 import time
+import zlib
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -418,13 +420,33 @@ class StdlibTransport:
                 if total > max_bytes:
                     raise ResponseTooLarge(f"body exceeds {max_bytes} bytes")
                 chunks.append(chunk)
-            return FetchResponse(
-                status=response.status,
-                headers={key.lower(): value for key, value in response.getheaders()},
-                body=b"".join(chunks),
-            )
+            headers = {key.lower(): value for key, value in response.getheaders()}
+            body = _decompress(b"".join(chunks), headers.get("content-encoding", ""), max_bytes)
+            return FetchResponse(status=response.status, headers=headers, body=body)
         finally:
             conn.close()
+
+
+def _decompress(body: bytes, encoding: str, max_bytes: int) -> bytes:
+    """服务端无视 identity 仍然压缩时正确解码；解压后再按 2 MB 预算校验，防压缩炸弹。"""
+    encoding = encoding.strip().lower()
+    if not encoding or encoding == "identity":
+        return body
+    try:
+        if encoding in {"gzip", "x-gzip"}:
+            data = gzip.decompress(body)
+        elif encoding == "deflate":
+            try:
+                data = zlib.decompress(body)
+            except zlib.error:
+                data = zlib.decompress(body, -zlib.MAX_WBITS)
+        else:
+            raise TransportFailure(f"unsupported content-encoding {encoding}")
+    except (OSError, EOFError, zlib.error) as exc:
+        raise TransportFailure(f"invalid {encoding} body") from exc
+    if len(data) > max_bytes:
+        raise ResponseTooLarge(f"decompressed body exceeds {max_bytes} bytes")
+    return data
 
 
 # --------------------------------------------------------------------------- #

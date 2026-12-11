@@ -28,7 +28,7 @@ python -m scripts.demo_enrich --url https://example.com
 python -m scripts.demo_enrich --blocked http://169.254.169.254/latest/meta-data/
 ```
 
-测试数量：**139 个用例**（离线 137 + Redis 2）。`docs/test-results.txt` 记录了本机实际命令与原始输出，
+测试数量：**141 个用例**（离线 139 + Redis 2）。`docs/test-results.txt` 记录了本机实际命令与原始输出，
 GitHub Actions（`.github/workflows/ci.yml`）在 Python 3.11 / 3.12 上复跑同一质量门，并用
 `redis:7-alpine` 服务容器跑真实 Redis 用例。
 
@@ -154,3 +154,4 @@ result = service.enrich(lead.company_id, name=lead.name, uscc=lead.uscc, website
 - 单进程内存缓存仅用于测试；生产必须使用 Redis 实现。
 - TLS 仅做标准证书校验，不校验证书钉扎（未配置目标站点时无钉扎对象）。
 - 页面「关于我们」类路径使用固定候选集，不做站点内链接发现；如需扩展可在 `page_paths` 注入。
+- 10 秒预算是单页「连接 + 传输 + 解压」的预算；DNS 解析由系统解析器完成，其超时受系统配置控制，不单独计入。
