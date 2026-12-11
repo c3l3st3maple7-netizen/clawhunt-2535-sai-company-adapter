@@ -1,0 +1,5 @@
+# 运行时依赖：无。
+#
+# 本模块只使用 Python 3.11+ 标准库（http.client / ssl / ipaddress / urllib.robotparser 等）。
+# RedisSourceCache 接受调用方已经持有的 redis-py 客户端（平台统一技术栈自带 Redis 7），
+# 因此不新增任何运行时第三方包，更不引入任何境外服务商 SDK。

@@ -1,0 +1,137 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: offline gate (py${{ matrix.python-version }}, no services)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install test tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: ruff
+        run: python -m ruff check app tests scripts
+
+      - name: mypy (strict)
+        run: python -m mypy
+
+      - name: pytest (Redis cases skip without REDIS_URL)
+        run: python -m pytest -rs
+
+      - name: SSRF smoke test through the real transport (no network needed)
+        run: python -m scripts.demo_enrich --blocked http://169.254.169.254/latest/meta-data/
+
+      - name: Dependency review (AC4)
+        run: |
+          python - <<'PY'
+          import pathlib
+          import sys
+
+          text = pathlib.Path("requirements.txt").read_text(encoding="utf-8")
+          entries = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+          if entries:
+              sys.exit(f"runtime requirements must stay empty, found: {entries}")
+          print("runtime dependency set is empty (stdlib only)")
+          PY
+
+  redis:
+    name: real redis 7 (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install test tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Verify the Redis server version
+        run: |
+          python - <<'PY'
+          import os
+
+          import redis
+
+          client = redis.Redis.from_url(os.environ["REDIS_URL"])
+          version = client.info("server")["redis_version"]
+          print("redis_version:", version)
+          assert version.split(".")[0] == "7", version
+          PY
+
+      - name: pytest against real Redis 7 (AC3 TTL assertions included)
+        run: python -m pytest -rs
+
+      - name: Show the cached key TTL the service really writes
+        run: |
+          python - <<'PY'
+          import os
+
+          import redis
+
+          from app.modules.sai.enrich import BusinessRegistryClient, EnrichmentService, RedisSourceCache
+          from app.modules.sai.enrich.sources import StubRegistryTransport, WebsiteFetcher
+
+          client = redis.Redis.from_url(os.environ["REDIS_URL"], decode_responses=True)
+          service = EnrichmentService(
+              registry=BusinessRegistryClient(transport=StubRegistryTransport()),
+              fetcher=WebsiteFetcher(),
+              cache=RedisSourceCache(client),
+          )
+          company = {"name": "星桥智造科技（示例）有限公司", "uscc": "91110108MA01X2Y34K"}
+          result = service.enrich("ci-company", **company)
+          ttl = client.ttl(result.cache_key)
+          print("cache_key:", result.cache_key, "ttl:", ttl)
+          assert 604700 <= ttl <= 604800, ttl
+          second = service.enrich("ci-company", **company)
+          print("second call cached:", second.cached)
+          assert second.cached is True
+          client.delete(result.cache_key)
+          PY

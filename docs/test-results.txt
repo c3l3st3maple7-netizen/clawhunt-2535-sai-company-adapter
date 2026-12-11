@@ -1,0 +1,69 @@
+== environment
+utc: 2026-12-11T13:27:43Z
+Python 3.12.16
+Linux x86_64
+Redis server v=6.2.14 sha=40305114:0 malloc=libc bits=64 build=dff95a8e7a99d269
+note: local binary may be older than Redis 7; CI runs redis:7-alpine against the same tests
+
+== ruff
+All checks passed!
+
+== mypy (strict)
+Success: no issues found in 16 source files
+
+== pytest (no REDIS_URL: Redis cases skip)
+..........ss............................................................ [ 51%]
+...................................................................      [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_cache.py:201: REDIS_URL is not set (start a Redis 7 instance to run cache integration tests)
+SKIPPED [1] tests/test_cache.py:215: REDIS_URL is not set (start a Redis 7 instance to run cache integration tests)
+137 passed, 2 skipped in 6.09s
+
+== pytest against a live Redis
+........................................................................ [ 51%]
+...................................................................      [100%]
+139 passed in 5.65s
+
+== cache key TTL written by EnrichmentService
+cache_key: sai:enrich:v1:8d67497d4842c8601d0039e2daba36f3961fe3fea157e4dabeaab88014d8f8d1
+ttl seconds: 604800
+docs: 1 partial: False
+second cached: True | registry calls: 1
+
+== SSRF demo (blocked target, no network needed)
+{
+  "blocked_url": "http://169.254.169.254/latest/meta-data/",
+  "partial": true,
+  "error": "blocked: 169.254.169.254 resolves to non-public address 169.254.169.254",
+  "document_returned": false
+}
+
+== live fetch demo (requires outbound 443)
+{
+  "docs": [
+    {
+      "source_type": "registry",
+      "ref": "91110108MA01X2Y34K",
+      "fetched_at": "2026-12-11T13:28:03Z",
+      "content_hash": "bd912b74bbe78989c22a1e004b5d4dd1e01567803f8fb3afd32126a0a2c32fbf",
+      "text": "登记名称：星桥智造科技（示例）有限公司 | 统一社会信用代码：91110108MA01X2Y34K | 成立日期：2016-03-18 | 登记状态：存续 | 企业类型：有限责任公司（自然人投资或控股） | 所属行业：软件和信息技术服务业 | 登记机关所在城市：北京市海淀区 | 经营范围：工业软件研发；智能制造系统集成…"
+    },
+    {
+      "source_type": "website",
+      "ref": "https://example.com/",
+      "fetched_at": "2026-12-11T13:28:03Z",
+      "content_hash": "25ddf2c883e0d1958ea971d279a7e4f0fd446724ee3db7db19dadabd4a62e484",
+      "text": "Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitorin…"
+    }
+  ],
+  "partial": true,
+  "errors": [
+    "website/about: http_404"
+  ],
+  "cached": false,
+  "cache_key": "sai:enrich:v1:d918428afb5b2a43d5027644069859634a7beff07662b30906bf03870e10df92",
+  "website": "https://example.com",
+  "elapsed_ms": 258.5
+}
+
+== done

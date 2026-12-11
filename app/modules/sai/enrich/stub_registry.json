@@ -1,0 +1,119 @@
+{
+  "_meta": {
+    "purpose": "接口桩数据：10 家虚构企业，仅用于开发与自动化测试。名称、统一社会信用代码、地址、经营数据均为人工编造，与任何真实企业无关。",
+    "schema_version": 1,
+    "source": "stub"
+  },
+  "companies": [
+    {
+      "name": "星桥智造科技（示例）有限公司",
+      "uscc": "91110108MA01X2Y34K",
+      "established_on": "2016-03-18",
+      "status": "存续",
+      "company_type": "有限责任公司（自然人投资或控股）",
+      "industry": "软件和信息技术服务业",
+      "registry_city": "北京市海淀区",
+      "business_scope": "工业软件研发；智能制造系统集成；数据处理服务；技术咨询与技术转让。",
+      "insured_persons": "100-299 人"
+    },
+    {
+      "name": "云栖数据服务（示例）有限公司",
+      "uscc": "91330106MA2H7Q8R3T",
+      "established_on": "2018-07-02",
+      "status": "存续",
+      "company_type": "有限责任公司（法人独资）",
+      "industry": "互联网和相关服务",
+      "registry_city": "浙江省杭州市西湖区",
+      "business_scope": "数据采集与存储服务；云计算装备技术服务；信息系统集成；企业管理咨询。",
+      "insured_persons": "50-99 人"
+    },
+    {
+      "name": "南山新材料（示例）股份有限公司",
+      "uscc": "91440300MA5FJ6K72P",
+      "established_on": "2014-11-25",
+      "status": "存续",
+      "company_type": "股份有限公司（非上市）",
+      "industry": "化学原料和化学制品制造业",
+      "registry_city": "广东省深圳市南山区",
+      "business_scope": "高分子复合材料研发与销售；新型建筑材料制造；货物及技术进出口。",
+      "insured_persons": "300-499 人"
+    },
+    {
+      "name": "江海智慧物流（示例）有限公司",
+      "uscc": "91310115MA1K4L9N6Q",
+      "established_on": "2019-01-09",
+      "status": "存续",
+      "company_type": "有限责任公司（自然人独资）",
+      "industry": "道路运输业",
+      "registry_city": "上海市浦东新区",
+      "business_scope": "普通货物道路运输；仓储服务（不含危险品）；供应链管理；国际货运代理。",
+      "insured_persons": "20-49 人"
+    },
+    {
+      "name": "北辰医疗器械（示例）有限公司",
+      "uscc": "91120116MA06T3W85R",
+      "established_on": "2012-05-16",
+      "status": "存续",
+      "company_type": "有限责任公司",
+      "industry": "专用设备制造业",
+      "registry_city": "天津市滨海新区",
+      "business_scope": "第二类医疗器械生产与销售；康复辅具研发；医疗器械技术维护。",
+      "insured_persons": "100-299 人"
+    },
+    {
+      "name": "蓉城食品科技（示例）有限公司",
+      "uscc": "91510107MA6C8P2X4M",
+      "established_on": "2020-09-30",
+      "status": "存续",
+      "company_type": "有限责任公司（小微企业）",
+      "industry": "食品制造业",
+      "registry_city": "四川省成都市武侯区",
+      "business_scope": "预包装食品销售；食品配方研发；餐饮管理；农产品初加工。",
+      "insured_persons": "10-19 人"
+    },
+    {
+      "name": "中原精密机械（示例）有限公司",
+      "uscc": "91410100MA45R7Y93L",
+      "established_on": "2009-08-07",
+      "status": "存续",
+      "company_type": "有限责任公司（台港澳与境内合资）",
+      "industry": "通用设备制造业",
+      "registry_city": "河南省郑州市中原区",
+      "business_scope": "数控机床及零部件制造；精密模具设计；机械设备维修；进出口业务。",
+      "insured_persons": "500-999 人"
+    },
+    {
+      "name": "东湖新能源（示例）有限公司",
+      "uscc": "91420100MA4KW5T21H",
+      "established_on": "2017-12-11",
+      "status": "存续",
+      "company_type": "有限责任公司（国有控股）",
+      "industry": "电气机械和器材制造业",
+      "registry_city": "湖北省武汉市东湖新技术开发区",
+      "business_scope": "储能系统集成；光伏设备制造；新能源汽车充电设施建设与运营。",
+      "insured_persons": "300-499 人"
+    },
+    {
+      "name": "鹭岛文旅数字（示例）有限公司",
+      "uscc": "91350203MA33B8N47X",
+      "established_on": "2021-04-22",
+      "status": "存续",
+      "company_type": "有限责任公司",
+      "industry": "文化艺术业",
+      "registry_city": "福建省厦门市思明区",
+      "business_scope": "数字内容服务；文化旅游项目策划；会议及展览服务；广告设计与发布。",
+      "insured_persons": "10-19 人"
+    },
+    {
+      "name": "长安建筑工程（示例）有限公司",
+      "uscc": "91610113MA6U2R8K5D",
+      "established_on": "2005-06-03",
+      "status": "存续",
+      "company_type": "有限责任公司（自然人投资或控股）",
+      "industry": "房屋建筑业",
+      "registry_city": "陕西省西安市雁塔区",
+      "business_scope": "房屋建筑工程施工；市政公用工程施工；建筑装修装饰；工程造价咨询。",
+      "insured_persons": "1000 人以上"
+    }
+  ]
+}

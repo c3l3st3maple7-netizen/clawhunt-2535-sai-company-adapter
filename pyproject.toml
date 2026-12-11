@@ -1,0 +1,35 @@
+[project]
+name = "sai-enrich-2535"
+version = "1.0.0"
+description = "S5-SAI-009 企业工商公开信息查询适配器与官网公开页抓取（SSRF 防护）"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv", "docs", ".redis-data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RET", "TID"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+files = ["app", "tests", "scripts"]
+exclude = "(^|/)(\\.venv|docs)/"
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+# pytest 的 fixture 与 parametrize 让测试函数天然缺少注解，测试包放宽到函数体级别。
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:warnings --strict-markers"
+markers = ["redis: needs a live Redis 7 instance (REDIS_URL)"]
